@@ -9,6 +9,7 @@ use SilverStripe\Forms\FieldList;
 use SilverStripe\Forms\GridField\GridField;
 use SilverStripe\Forms\GridField\GridFieldConfig_RecordViewer;
 use SilverStripe\ORM\ArrayList;
+use SilverStripe\ORM\DB;
 use SilverShop\Discounts\Model\Discount;
 use SilverShop\Discounts\Model\PartialUseDiscount;
 use SilverShop\Discounts\Model\Modifiers\OrderDiscountModifier;
@@ -52,6 +53,31 @@ class DiscountedOrderExtension extends Extension
         $arrayList->removeDuplicates();
 
         return $arrayList;
+    }
+
+    /**
+     * Re-check use limits under a lock before a cart's payment is created, so two checkouts can't
+     * both pass the check before either payment exists. The lock is held until the request ends.
+     */
+    public function canPay($member = null)
+    {
+        if (!$this->owner->IsCart()) {
+            return null;
+        }
+
+        foreach ($this->owner->Discounts() as $discount) {
+            if (!$discount->UseLimit) {
+                continue;
+            }
+
+            if (!DB::get_conn()->getLock('silvershop-discount-use-' . $discount->ID, 10)
+                || $discount->getUseCount($this->owner->ID) >= $discount->UseLimit
+            ) {
+                return false;
+            }
+        }
+
+        return null;
     }
 
     /**
