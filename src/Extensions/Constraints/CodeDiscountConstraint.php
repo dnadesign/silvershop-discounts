@@ -15,7 +15,7 @@ class CodeDiscountConstraint extends DiscountConstraint
     {
         if ($code = $this->findCouponCode()) {
             $list = $list
-                ->where("(\"Code\" IS NULL) OR (\"Code\" = '$code')");
+                ->where(['("Code" IS NULL) OR ("Code" = ?)' => $code]);
         } else {
             $list = $list->where('"Code" IS NULL');
         }

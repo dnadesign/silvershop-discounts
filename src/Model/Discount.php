@@ -603,7 +603,7 @@ class Discount extends DataObject implements PermissionProvider
 
     public function canView($member = null)
     {
-        return true;
+        return Permission::checkMember($member, 'MANAGE_DISCOUNTS');
     }
 
     public function canCreate($member = null, $context = [])
@@ -613,7 +613,7 @@ class Discount extends DataObject implements PermissionProvider
 
     public function canDelete($member = null)
     {
-        return !$this->isUsed();
+        return !$this->isUsed() && Permission::checkMember($member, 'MANAGE_DISCOUNTS');
     }
 
     public function canEdit($member = null)
