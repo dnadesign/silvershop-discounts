@@ -139,23 +139,13 @@ class OrderCoupon extends Discount
         return $this;
     }
 
-    public function canView($member = null)
-    {
-        return true;
-    }
-
-    public function canCreate($member = null, $context = [])
-    {
-        return true;
-    }
-
     public function canDelete($member = null)
     {
         if ($this->getUseCount()) {
             return false;
         }
 
-        return true;
+        return parent::canDelete($member);
     }
 
     public function canEdit($member = null)
@@ -164,6 +154,6 @@ class OrderCoupon extends Discount
             return false;
         }
 
-        return true;
+        return parent::canEdit($member);
     }
 }
