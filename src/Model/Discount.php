@@ -534,7 +534,6 @@ class Discount extends DataObject implements PermissionProvider
             $orders = $orders->leftJoin('Omnipay_Payment', '"Omnipay_Payment"."OrderID" = "SilverShop_Order"."ID"')
                 ->where(
                     '("SilverShop_Order"."Paid" IS NOT NULL) OR ' .
-                    // placed but unpaid orders (e.g. on account) stay counted until cancelled
                     "(\"SilverShop_Order\".\"Placed\" IS NOT NULL AND \"SilverShop_Order\".\"Status\" NOT IN('AdminCancelled', 'MemberCancelled')) OR " .
                     "(\"Omnipay_Payment\".\"Created\" > '$timeouttime' AND \"Omnipay_Payment\".\"Status\" NOT IN('Refunded', 'Void'))"
                 );
