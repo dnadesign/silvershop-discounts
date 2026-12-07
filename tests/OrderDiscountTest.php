@@ -110,4 +110,24 @@ class OrderDiscountTest extends SapphireTest
         $payment->write();
         $this->assertSame(0, $orderDiscount->getUseCount());
     }
+
+    public function testUseCountIncludesPlacedUnpaidOrders()
+    {
+        // e.g. an on-account order: placed, but not paid until staff mark it
+        $discount = $this->objFromFixture(OrderDiscount::class, 'paymentused');
+        $payment = $this->objFromFixture(Payment::class, 'paymentstarted_recent');
+        $order = $this->objFromFixture(Order::class, 'paymentstarted');
+
+        Discount::config()->unpaid_use_timeout = 10;
+        $payment->Created = date('Y-m-d H:i:s', strtotime('-2 days'));
+        $payment->write();
+        $order->Status = 'Unpaid';
+        $order->Placed = date('Y-m-d H:i:s', strtotime('-2 days'));
+        $order->write();
+        $this->assertEquals(1, $discount->getUseCount(), 'Placed unpaid order still counts after the timeout');
+
+        $order->Status = 'AdminCancelled';
+        $order->write();
+        $this->assertEquals(0, $discount->getUseCount(), 'Cancelled unpaid order releases the use');
+    }
 }
