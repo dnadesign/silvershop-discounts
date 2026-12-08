@@ -6,6 +6,7 @@
     "keywords" : ["silverstripe","shop","shopping cart","ecommerce","discount","coupons"],
     "require" : {
         "php": "^8.1",
+        "silverstripe/framework": "^5",
         "silvershop/core": "^4"
     },
     "authors": [{
@@ -37,6 +38,11 @@
         "psr-4": {
             "SilverShop\\Discounts\\": "src/",
             "SilverShop\\Discounts\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "php-http/discovery": false
         }
     }
 }
