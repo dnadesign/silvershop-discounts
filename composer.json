@@ -5,6 +5,7 @@
     "type" : "silverstripe-vendormodule",
     "keywords" : ["silverstripe","shop","shopping cart","ecommerce","discount","coupons"],
     "require" : {
+        "php": "^8.1",
         "silvershop/core": "^4"
     },
     "authors": [{
