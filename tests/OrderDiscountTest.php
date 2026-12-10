@@ -129,5 +129,9 @@ class OrderDiscountTest extends SapphireTest
         $order->Status = 'AdminCancelled';
         $order->write();
         $this->assertEquals(0, $discount->getUseCount(), 'Cancelled unpaid order releases the use');
+
+        $payment->Created = date('Y-m-d H:i:s');
+        $payment->write();
+        $this->assertEquals(0, $discount->getUseCount(), 'Cancelled order releases the use before the payment timeout');
     }
 }
