@@ -3,7 +3,9 @@
 namespace SilverShop\Discounts\Extensions\Constraints;
 
 use SilverShop\Discounts\Model\Discount;
+use SilverShop\Model\Buyable;
 use SilverShop\Model\OrderItem;
+use SilverShop\Model\Variation\Variation;
 use SilverStripe\Core\ClassInfo;
 use SilverStripe\Forms\FieldList;
 use SilverStripe\Forms\HeaderField;
@@ -67,7 +69,7 @@ class ProductTypeDiscountConstraint extends ItemDiscountConstraint
         }
 
         $buyable = $orderItem->Buyable();
-        return isset($types[$buyable->getClassName()]);
+        return $buyable && isset($types[$buyable->getClassName()]);
     }
 
     protected function getTypes($selected, Discount $discount): ?array
@@ -87,7 +89,7 @@ class ProductTypeDiscountConstraint extends ItemDiscountConstraint
 
     protected function BuyableClasses(): array
     {
-        $implementors = ClassInfo::implementorsOf('Buyable');
+        $implementors = ClassInfo::implementorsOf(Buyable::class);
         $classes = [];
         foreach ($implementors as $implementor) {
             $classes = array_merge($classes, array_values(ClassInfo::subclassesFor($implementor)));
@@ -95,8 +97,8 @@ class ProductTypeDiscountConstraint extends ItemDiscountConstraint
 
         $classes = array_combine($classes, $classes);
 
-        if (array_key_exists('ProductVariation', $classes)) {
-            unset($classes['ProductVariation']);
+        if (array_key_exists(Variation::class, $classes)) {
+            unset($classes[Variation::class]);
         }
 
         return $classes;
