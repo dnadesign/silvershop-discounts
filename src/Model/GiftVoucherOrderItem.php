@@ -75,13 +75,14 @@ class GiftVoucherOrderItem extends OrderItem
      */
     public function createCoupon(): OrderCoupon|bool
     {
-        if (!$this->Product()->exists()) {
+        $product = $this->Product();
+        if (!$product || !$product->exists()) {
             return false;
         }
 
         $orderCoupon = OrderCoupon::create(
             [
-                'Title' => $this->Product()->Title,
+                'Title' => $product->Title,
                 'Type' => 'Amount',
                 'Amount' => $this->UnitPrice,
                 'UseLimit' => 1,
