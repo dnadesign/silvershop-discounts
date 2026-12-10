@@ -57,7 +57,7 @@ class DiscountedOrderExtension extends Extension
 
     /**
      * Re-check use limits under a lock before a cart's payment is created, so two checkouts can't
-     * both pass the check before either payment exists. The lock is held until the request ends.
+     * both pass the check before either payment exists. Locks are taken in ID order and held until the request ends.
      */
     public function canPay($member = null)
     {
@@ -65,7 +65,7 @@ class DiscountedOrderExtension extends Extension
             return null;
         }
 
-        foreach ($this->owner->Discounts() as $discount) {
+        foreach ($this->owner->Discounts()->sort('ID') as $discount) {
             if (!$discount->UseLimit) {
                 continue;
             }
