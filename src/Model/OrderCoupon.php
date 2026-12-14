@@ -136,23 +136,21 @@ class OrderCoupon extends Discount
         return $this;
     }
 
-    public function canView($member = null): bool
-    {
-        return true;
-    }
-
-    public function canCreate($member = null, $context = []): bool
-    {
-        return true;
-    }
-
     public function canDelete($member = null): bool
     {
-        return $this->getUseCount() === 0;
+        if ($this->getUseCount()) {
+            return false;
+        }
+
+        return parent::canDelete($member);
     }
 
     public function canEdit($member = null): bool
     {
-        return !($this->getUseCount() && !$this->Active);
+        if ($this->getUseCount() && !$this->Active) {
+            return false;
+        }
+
+        return parent::canEdit($member);
     }
 }

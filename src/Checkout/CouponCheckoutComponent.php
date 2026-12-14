@@ -14,6 +14,11 @@ use SilverShop\Model\Order;
 
 class CouponCheckoutComponent extends CheckoutComponent
 {
+    /**
+     * Use one message for unknown and invalid codes, so responses don't reveal which codes exist.
+     */
+    private static $generic_coupon_errors = false;
+
     protected bool $validwhenblank = false;
 
     public function getFormFields(Order $order): FieldList
@@ -46,20 +51,30 @@ class CouponCheckoutComponent extends CheckoutComponent
         // check the coupon exists, and can be used
         if ($coupon = OrderCoupon::get_by_code($code)) {
             if (!$coupon->validateOrder($order, ['CouponCode' => $code])) {
-                $validationResult->addError($coupon->getMessage(), 'Code');
+                $validationResult->addError($this->couponErrorMessage($coupon), 'Code');
 
                 throw ValidationException::create($validationResult);
             }
         } else {
-            $validationResult->addError(
-                _t('OrderCouponModifier.NOTFOUND', 'Coupon could not be found'),
-                'Code'
-            );
+            $validationResult->addError($this->couponErrorMessage(), 'Code');
 
             throw ValidationException::create($validationResult);
         }
 
         return $validationResult->isValid();
+    }
+
+    protected function couponErrorMessage(?OrderCoupon $coupon = null): string
+    {
+        if (static::config()->get('generic_coupon_errors')) {
+            return _t(__CLASS__ . '.CANNOTAPPLY', "Sorry, that coupon code can't be applied to your order.");
+        }
+
+        if ($coupon) {
+            return $coupon->getMessage();
+        }
+
+        return _t('OrderCouponModifier.NOTFOUND', 'Coupon could not be found');
     }
 
     public function getData(Order $order): array

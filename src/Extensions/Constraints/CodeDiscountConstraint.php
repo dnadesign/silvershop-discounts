@@ -16,9 +16,8 @@ class CodeDiscountConstraint extends DiscountConstraint
 
     public function filter(DataList $dataList): DataList
     {
-        if (($code = $this->findCouponCode()) !== null && ($code = $this->findCouponCode()) !== '' && ($code = $this->findCouponCode()) !== '0') {
-            return $dataList
-                ->where(sprintf("(\"Code\" IS NULL) OR (\"Code\" = '%s')", $code));
+        if ($code = $this->findCouponCode()) {
+            return $dataList->where(['("Code" IS NULL) OR ("Code" = ?)' => $code]);
         }
 
         return $dataList->where('"Code" IS NULL');
