@@ -516,8 +516,8 @@ class Discount extends DataObject implements PermissionProvider
 
     /**
      * Get the orders that this discount has been used on.
-     * $includeunpaid include orders where the payment process has
-     * started less than 'unpaid_use_timeout' minutes ago.
+     * $includeunpaid include placed orders that are not paid yet (e.g. on account),
+     * and carts where the payment process has started less than 'unpaid_use_timeout' minutes ago.
      */
     public function getAppliedOrders(bool $includeunpaid = false):DataList
     {
@@ -542,7 +542,10 @@ class Discount extends DataObject implements PermissionProvider
             $orders = $orders->leftJoin('Omnipay_Payment', '"Omnipay_Payment"."OrderID" = "SilverShop_Order"."ID"')
                 ->where(
                     '("SilverShop_Order"."Paid" IS NOT NULL) OR ' .
-                        sprintf("(\"Omnipay_Payment\".\"Created\" > '%s' AND \"Omnipay_Payment\".\"Status\" NOT IN('Refunded', 'Void'))", $timeouttime)
+                        "(\"SilverShop_Order\".\"Status\" NOT IN('AdminCancelled', 'MemberCancelled') AND (" .
+                        '"SilverShop_Order"."Placed" IS NOT NULL OR ' .
+                        sprintf("(\"Omnipay_Payment\".\"Created\" > '%s' AND \"Omnipay_Payment\".\"Status\" NOT IN('Refunded', 'Void'))", $timeouttime) .
+                        '))'
                 );
         } else {
             $orders = $orders->where('"SilverShop_Order"."Paid" IS NOT NULL');
